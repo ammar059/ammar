@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة عمار</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1d1a4e;color:#fff;font:500 1.2rem Tajawal,sans-serif;text-align:center;padding:16px}
+h1,h2,.q,.n{font-family:Lalezar,sans-serif;font-weight:400;margin:.3em 0}
+h1{font-size:3rem;color:#ffd23f}
+input,button{font:800 1.2rem Tajawal,sans-serif;border:0;border-radius:12px;padding:12px 18px;margin:6px;max-width:100%}
+button{background:#ffd23f;color:#1d1a4e;cursor:pointer}
+.score{display:flex;gap:12px;max-width:900px;margin:auto}
+.t{flex:1;border-radius:18px;padding:8px;opacity:.55}
+.t.on{opacity:1;outline:5px solid #fff}
+.t0{background:#d6336c}.t1{background:#0b7a75}
+.n{font-size:4rem}
+.q{font-size:clamp(2rem,5vw,4rem)}
+.type{display:inline-block;background:#fff;color:#1d1a4e;border-radius:99px;padding:4px 22px;font-weight:800}
+.a{display:inline-block;background:#fff;color:#1d1a4e;border-radius:14px;padding:12px 24px;margin:8px;font-size:1.8rem}
+#qr{display:inline-block;background:#fff;padding:12px;border-radius:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="join" hidden><p>صوّروا الباركود عشان تدخلون</p><div id="qr"></div></div>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M='أكلة تنطلب آخر الليل|مطعم الكل يحبه|أحلى مشروب بارد|أحلى مشروب حار|أكلة تسويها الأم|أكلة رمضانية|حلا تشتريه للضيوف|نكهة آيسكريم|صوص ما تستغني عنه|فاكهة ينعمل منها عصير|أكلة تنأكل باليد|شي تحطه على الخبز|أكلة العزايم|تسالي الفلم|أحلى وجبة في اليوم|مدينة للصيف|دولة تبون تسافرون لها سوا|مكان للطلعة في الويكند|وين تروحون إذا طفشتوا|مكان فيه زحمة دايم|أجمل فصل|وسيلة سفر مريحة|شي تسوونه في السفر|مكان للتخييم|أفضل يوم في الأسبوع|أسوأ يوم في الأسبوع|أحسن ساعة للنوم|شي يرفع الضغط|شي يضحككم|شي يخوّف في الليل|أسوأ شي في الزحمة|شي تضيعونه دايم|شي تنسونه إذا طلعتوا|عذر التأخير المشهور|شي تقولونه إذا ما سمعتوا|أول تطبيق تفتحونه|لعبة جوال مشهورة|لعبة شعبية|لعبة ورق|رياضة تتابعونها|مادة دراسية صعبة|أسهل مادة|وظيفة راتبها عالي|قوة خارقة تتمنونها|أول شي تشترونه بمليون|هدية تفرّح|شي ينفع هدية للأب|حيوان تربونه|أسرع حيوان|أذكى حيوان|حشرة مزعجة|رقم من 1 إلى 10|لون يليق على الكل|ماركة جوال|ماركة ملابس رياضية|سيارة الأحلام|شي لازم في الاستراحة|شي لازم في العرس|شي تسوونه في العيد|أكثر كلمة تنقال في القروب'.split('|'), D='اسم أكلة شعبية|نوع رز أو طبخة رز|نوع معجنات|نوع جبن أو ألبان|نوع خضار|نوع مكسرات|نوع بهارات|مشروب غازي أو عصير|مطعم وجبات سريعة|نوع قهوة|دولة آسيوية|دولة أوروبية|دولة أفريقية|عاصمة|مدينة خليجية|حي في مدينتكم|بحر أو نهر|معلم سياحي|حيوان مفترس|طير|كائن بحري|حشرة|حيوان أليف|شي في السيارة|شي في الحمام|شي في غرفة النوم|شي في المجلس|جهاز كهربائي|أداة نجارة أو سباكة|شي من الحديد|شي من الخشب|شي دائري|شي أبيض|شي أحمر|شي أخضر|شي حار|شي بارد|شي له ريحة حلوة|شي له كفرات|شي ينلبس|شي ينفتح وينقفل|شي تلقونه في المطار|شي في المستشفى|شي في المدرسة|شي في الملعب|شي في البقالة|عضو في جسم الإنسان|اسم ولد|اسم بنت|اسم صحابي|اسم نبي|اسم سورة|تطبيق في الجوال|لعبة فيديو|رياضة فيها كورة|رياضة بدون كورة|مهنة في المستشفى|وسيلة مواصلات|هواية|كوكب أو جرم في السماء'.split('|');
+for(const c of ['أكلة أو مشروب','حيوان','دولة أو مدينة','شي في البيت','اسم ولد','اسم بنت','شي ينشرى','شي تاخذه للبر'])
+ for(const h of 'ابتحدرسشعفقكلمنهو'){const q=c+' يبدأ بحرف '+(h=='ا'?'أ':h);M.push(q);D.push(q)}
+function seen(){try{return JSON.parse(localStorage.seen)}catch(e){return []}}
+const code=new URLSearchParams(location.search).get('g');
+code?player():host();
+
+function host(){
+ let S=null;
+ try{S=JSON.parse(localStorage.ammar)}catch(e){}
+ const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ function pick(a){let f=a.filter(q=>!seen().includes(q));if(f.length<14){localStorage.seen=JSON.stringify(seen().filter(q=>!a.includes(q)));f=a}return mix(f).slice(0,14)}
+ const fresh=(id,names)=>({id,names,i:0,score:[0,0],ans:{},show:false,started:false,M:pick(M),D:pick(D)});
+ S=S||fresh('ammar-'+Math.random().toString(36).slice(2,10),['الفريق الأول','الفريق الثاني']);
+ const players={}, conns=new Set();
+ const differ=()=>S.i%2==1;
+ const question=()=>(differ()?S.D:S.M)[Math.floor(S.i/2)];
+ const over=()=>S.i>=20&&S.score[0]!=S.score[1];
+ const members=t=>Object.entries(players).filter(([k,p])=>(t===undefined||p.team==t)&&p.c.open);
+ const norm=s=>s.trim().replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').replace(/\s+/g,'');
+ function good(t){
+  const v=Object.values(S.ans).filter(a=>a.team==t).map(a=>norm(a.text)), u=new Set(v).size;
+  return v.length>1&&(differ()?u==v.length:u==1);
+ }
+ function reveal(){S.show=true;S.pt=[good(0),good(1)]}
+ function send(){
+  for(const c of conns){
+   if(!c.open)continue;
+   const e=Object.entries(players).find(([k,p])=>p.c===c), p=e&&e[1];
+   c.send({names:S.names,team:p?p.team:null,i:S.i,q:S.started?question():'',differ:differ(),
+    started:S.started,show:S.show,over:over(),sent:!!(e&&S.ans[e[0]]),
+    mates:p?members(p.team).map(([k,m])=>({name:m.name,done:!!S.ans[k]})):[]});
+  }
+ }
+ function draw(){
+  localStorage.ammar=JSON.stringify(S);
+  if(S.started&&!over()&&!seen().includes(question()))localStorage.seen=JSON.stringify([...seen(),question()]);
+  $('#join').hidden=!S.named||over()||S.show;
+  const board=`<div class="score">${[0,1].map(t=>`<div class="t t${t} ${S.started?'on':''}"><h2>${esc(S.names[t])}</h2><div class="n">${S.score[t]}</div><small>${Object.values(players).filter(p=>p.team==t&&p.c.open).map(p=>esc(p.name)).join('، ')}</small></div>`).join('')}</div>`;
+  if(!S.named) app.innerHTML=`<h1>لعبة عمار</h1><p>سمّوا الفريقين</p><input id="n0" placeholder="اسم الفريق الأول"><br><input id="n1" placeholder="اسم الفريق الثاني"><br><button data-a="named">التالي</button>`;
+  else if(!S.started) app.innerHTML=`<h1>لعبة عمار</h1>${board}<button data-a="start">ابدأ اللعبة</button><button data-a="rename">غيّر الأسماء</button>`;
+  else if(over()) app.innerHTML=`<h1>فاز ${esc(S.names[S.score[0]>S.score[1]?0:1])} 🏆</h1>${board}<button data-a="new">لعبة جديدة</button>`;
+  else{
+   const list=t=>Object.values(S.ans).filter(a=>a.team==t);
+   app.innerHTML=board+`<p>السؤال ${S.i+1}${S.i<20?' من 20':' (كسر التعادل)'}</p><div class="type">${differ()?'اختلاف: كل واحد جواب غير':'اتفاق: كلكم نفس الجواب'}</div><div class="q">${question()}</div>`+
+   (S.show?`<div class="score">${[0,1].map(t=>`<div class="t t${t} on"><h2>${esc(S.names[t])}</h2>${list(t).map(a=>`<div class="a"><small>${esc(a.name)}</small><br>${esc(a.text)}</div>`).join('')||'<p>ما وصل جواب</p>'}<br><button data-a="pt${t}">${S.pt[t]?'✅ له نقطة':'❌ بدون نقطة'}</button></div>`).join('')}</div><p>اضغط على النتيجة إذا تبي تغيرها</p><button data-a="next">السؤال التالي</button>`
+    :`<p>${[0,1].map(t=>`${esc(S.names[t])}: ${list(t).length} من ${members(t).length}`).join(' | ')}</p><button data-a="show">اعرض الإجابات</button>`)+'<br><button data-a="new">إعادة اللعبة</button>';
+  }
+  send();
+ }
+ app.onclick=e=>{
+  const a=e.target.dataset.a; if(!a)return;
+  if(a=='named'){S.names=[0,1].map(t=>$('#n'+t).value.trim().slice(0,20)||S.names[t]);S.named=true}
+  if(a=='rename')S.named=false;
+  if(a=='start')S.started=true;
+  if(a=='show')reveal();
+  if(a=='pt0'||a=='pt1'){const t=+a[2];S.pt[t]=!S.pt[t]}
+  if(a=='next'){S.pt.forEach((v,t)=>{if(v)S.score[t]++});S.i++;S.ans={};S.show=false;
+   if(S.i>=S.M.length*2){S.i=20;S.M=pick(M);S.D=pick(D)}}
+  if(a=='new'){if(!confirm('تبدأ من جديد؟'))return;S=fresh(S.id,S.names);S.named=true}
+  draw();
+ };
+ const peer=new Peer(S.id);
+ peer.on('open',()=>{
+  if(location.protocol=='file:') $('#qr').textContent='ارفع الموقع على الإنترنت أول عشان يشتغل الباركود';
+  else new QRCode($('#qr'),{text:location.href.split(/[?#]/)[0]+'?g='+S.id,width:200,height:200});
+  draw();
+ });
+ peer.on('connection',c=>{
+  conns.add(c);
+   c.on('open',send);
+   c.on('data',m=>{
+   if(m.join){players[m.join]={c,name:String(m.name).slice(0,20),team:m.team?1:0}}
+   const p=players[m.id];
+   if(m.text&&p&&m.i==S.i&&S.started&&!S.show){
+    S.ans[m.id]={name:p.name,team:p.team,text:String(m.text).slice(0,40)};
+    if(members(0).length&&members(1).length&&members().every(([k])=>S.ans[k]))reveal();
+   }
+   draw();
+  });
+  c.on('close',()=>{conns.delete(c);if(S.named)draw()});
+ });
+ peer.on('disconnected',()=>peer.reconnect());
+ peer.on('error',e=>{if(!app.innerHTML)app.textContent='تعذر الاتصال، حدّث الصفحة'});
+ app.textContent='لحظة، نجهز اللعبة…';
+}
+
+function player(){
+ const id=localStorage.pid||(localStorage.pid=Math.random().toString(36).slice(2));
+ let me=null, c, last=null, pick=null;
+ try{const m=JSON.parse(localStorage.me);if(m.g==code)me=m}catch(e){}
+ const peer=new Peer();
+ function view(){
+  const s=last, old=$('#tx')||$('#nm'), key=old&&old.id+old.dataset.i, val=old&&old.value, focus=old&&old===document.activeElement;
+  let h;
+  if(s.team===null){
+   h='<h1>لعبة عمار</h1>'+(pick===null?'<p>أنت من أي فريق؟</p>'+[0,1].map(t=>`<button data-t="${t}" class="t${t}" style="color:#fff">${esc(s.names[t])}</button>`).join('')
+    :`<h2>${esc(s.names[pick])}</h2><input id="nm" placeholder="اكتب اسمك"><br><button data-j="1">ادخل</button><button data-b="1">رجوع</button>`);
+  }else{
+   h=`<h2 class="type">${esc(s.names[s.team])}</h2>`;
+   if(s.over)h+='<p>خلصت اللعبة، طالعوا الشاشة الكبيرة 🏆</p>';
+   else if(!s.started)h+='<p>لسه ما بدينا اللعبة…</p>';
+   else{
+    h+=`<div class="type">${s.differ?'اختلاف: جاوب جواب غير ربعك':'اتفاق: جاوب نفس ربعك'}</div><div class="q">${esc(s.q)}</div>`;
+    h+=s.show?'<p>طالع الشاشة الكبيرة 👀</p>':s.sent?'<p>وصل جوابك ✅</p>':`<input id="tx" data-i="${s.i}" placeholder="اكتب جوابك"><br><button data-s="1">أرسل</button>`;
+   }
+   h+='<p>'+s.mates.map(m=>esc(m.name)+(!s.started?'':m.done?' ✅ أرسل':' ⏳ لسه')).join('<br>')+'</p>';
+  }
+  app.innerHTML=h;
+  const t=$('#tx')||$('#nm');
+  if(t&&key==t.id+t.dataset.i){t.value=val;if(focus)t.focus()}
+ }
+ const join=()=>c.send({join:id,name:me.name,team:me.team});
+ function connect(){
+  app.textContent='جاري الاتصال…';
+  c=peer.connect(code);
+  c.on('open',()=>{if(me)join();else c.send({hello:1})});
+  c.on('data',s=>{if(me&&s.team===null)return;last=s;view()});
+  c.on('close',()=>{app.innerHTML='<p>انقطع الاتصال</p><button data-r="1">اتصل مرة ثانية</button>'});
+ }
+ app.onclick=e=>{
+  const d=e.target.dataset;
+  if(d.t){pick=+d.t;view()}
+  if(d.b){pick=null;view()}
+  if(d.j){const name=$('#nm').value.trim();if(!name)return $('#nm').focus();me={g:code,name,team:pick};localStorage.me=JSON.stringify(me);join()}
+  if(d.r)connect();
+  if(d.s){const t=$('#tx');if(t.value.trim())c.send({id,i:+t.dataset.i,text:t.value.trim()})}
+ };
+ app.textContent='لحظة…';
+ peer.on('open',connect);
+ peer.on('error',()=>{app.textContent='ما لقينا اللعبة. تأكد إن شاشة المنظم مفتوحة وصوّر الباركود من جديد'});
+}
+</script>
+</body>
+</html>

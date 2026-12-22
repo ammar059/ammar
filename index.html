@@ -120,7 +120,7 @@ function host(){
   const before=S.ans[k];S.ans[k]={name:p.name,team:p.team,text:String(text).slice(0,40),time:before?before.time:Math.max(0,dur()-(S.end-Date.now())/1000)};
   if(!before&&members(0).length&&members(1).length&&members().every(([x])=>S.ans[x])){const state=S,i=S.i;clearTimeout(grace);grace=setTimeout(()=>{if(S===state&&S.i==i&&!S.show&&!S.paused)reveal()},5000)}
  }
- function next(){commit();const was=lv();S.i++;if(!S.Q[S.i])S.Q[S.i]=one(S.i);S.ans={};S.show=false;S.end=Date.now()+dur()*1000;if(lv()==2&&was!=2){SND.hard();vib([150,80,150])}}
+ function next(){S.backed=false;commit();const was=lv();S.i++;if(!S.Q[S.i])S.Q[S.i]=one(S.i);S.ans={};S.show=false;S.end=Date.now()+dur()*1000;if(lv()==2&&was!=2){SND.hard();vib([150,80,150])}}
  let grace=null;
  const differ=()=>S.i%2==1;
  const question=()=>S.Q[S.i]||'';
@@ -130,16 +130,20 @@ function host(){
  const num=s=>s.replace(/[٠-٩۰-۹]/g,d=>(d.charCodeAt(0)&15));
  function reveal(){
   if(S.show)return;
-  S.show=true;S.pt=[null,null];S.note='';draw();SND.tick();
+  snap();S.show=true;S.pt=[null,null];S.note='';draw();SND.tick();
  }
  // نسخة من الحالة قبل كل حكم أو انتقال، عشان زر التراجع
  function snap(){const k=['i','Q','ans','show','pt','score','sr','help','time','hardQ','note'];
-  S.undo=[...(S.undo||[]),JSON.stringify(Object.fromEntries(k.map(x=>[x,S[x]??null])))].slice(-15);}
+  S.undo=[...(S.undo||[]),JSON.stringify(Object.fromEntries(k.map(x=>[x,S[x]??null])))].slice(-120);}
  function undo(){
-  if(!(S.undo||[]).length)return;
   clearTimeout(grace);
+  if(!(S.undo||[]).length){
+   if(S.i==0&&confirm('ترجع لاختيار الفئات؟ اللعبة تبدأ من جديد'))S=Object.assign(fresh(S.id,S.names),{named:true,auto:S.auto,me:S.me,cats:S.cats,total:S.total,dur:S.dur,cq:S.cq,lvl:S.lvl});
+   return;
+  }
   if(S.won){S.won=0;localStorage.hist=JSON.stringify(hist().slice(0,-1))}
   Object.assign(S,JSON.parse(S.undo.pop()));
+  if(!S.show){S.end=Date.now()+dur()*1000;S.rem=dur()*1000;S.paused=false;S.backed=true}
  }
  function choose(a,b){
   if(!S.show||(S.pt[0]===a&&S.pt[1]===b))return;
@@ -176,14 +180,14 @@ function host(){
   if(S.started&&!over()&&!seen().includes(question()))localStorage.seen=JSON.stringify([...seen(),question()]);
   $('#join').hidden=!S.named||over()||S.show;
   const board=`<div class="score">${[0,1].map(t=>`<div class="t t${t} ${S.started?'on':''}"><h2>${esc(S.names[t])}</h2><div class="n">${S.score[t]}</div>${S.started&&!S.auto?`<div class="pm"><button data-a="plus${t}">+</button><button data-a="minus${t}">−</button></div>`:''}<small>${Object.entries(players).filter(([k,p])=>p.team==t&&alive(k,p)).map(([k,p])=>esc(p.name)+(k=='me'?'':`<button class="key" data-a="kick:${esc(k)}">✖</button>`)).join(' ')}</small></div>`).join('')}</div>`;
-  if(!S.named) app.innerHTML=`<p>سمّوا الفريقين</p>${[0,1].map(t=>`<select id="e${t}">${EM.map((e,j)=>`<option ${j==t?'selected':''}>${e}</option>`).join('')}</select><input id="n${t}" placeholder="اسم الفريق ${t?'الثاني':'الأول'}"><br>`).join('')}<button data-a="named">التالي</button>`;
-  else if(!S.started) app.innerHTML=`${board}<p>الفئات</p><div><button class="chip ${(S.cats||[]).length==CATS.length?'on':''}" data-a="cat:الجميع">الجميع</button>${CATS.map(c=>`<button class="chip ${(S.cats||[]).includes(c)?'on':''}" data-a="cat:${c}">${c}</button>`).join('')}</div><p>مدة السؤال</p>${[10,20,30].map(n=>`<button class="chip ${(S.dur||20)==n?'on':''}" data-a="dur${n}">${n} ث</button>`).join('')}<p>المستوى</p>${[[-1,'متدرج (سهل ثم متوسط ثم صعب)'],[0,'كله سهل'],[1,'كله متوسط'],[2,'كله صعب']].map(([v,n])=>`<button class="chip ${(S.lvl??-1)==v?'on':''}" data-a="lvl${v}">${n}</button>`).join('')}<p>عدد الأسئلة</p>${[10,20,30].map(n=>`<button class="chip ${T()==n?'on':''}" data-a="tot${n}">${n}</button>`).join('')}<br><textarea id="cq" rows="3" placeholder="أسئلتكم الخاصة، كل سؤال في سطر. لسؤال اختلاف ابدأ السطر بـ: اختلاف:" style="width:90%">${esc(S.cq||'')}</textarea><br><button data-a="start">ابدأ اللعبة</button><button data-a="rename">غيّر الأسماء</button>`;
+  if(!S.named) app.innerHTML=`<p>سمّوا الفريقين</p>${[0,1].map(t=>`<select id="e${t}">${EM.map((e,j)=>`<option ${j==t?'selected':''}>${e}</option>`).join('')}</select><input id="n${t}" placeholder="اسم الفريق ${t?'الثاني':'الأول'}"><br>`).join('')}<button data-a="named">التالي</button><br><button class="key" data-a="menu">↩ تراجع</button>`;
+  else if(!S.started) app.innerHTML=`${board}<p>الفئات</p><div><button class="chip ${(S.cats||[]).length==CATS.length?'on':''}" data-a="cat:الجميع">الجميع</button>${CATS.map(c=>`<button class="chip ${(S.cats||[]).includes(c)?'on':''}" data-a="cat:${c}">${c}</button>`).join('')}</div><p>مدة السؤال</p>${[10,20,30].map(n=>`<button class="chip ${(S.dur||20)==n?'on':''}" data-a="dur${n}">${n} ث</button>`).join('')}<p>المستوى</p>${[[-1,'متدرج (سهل ثم متوسط ثم صعب)'],[0,'كله سهل'],[1,'كله متوسط'],[2,'كله صعب']].map(([v,n])=>`<button class="chip ${(S.lvl??-1)==v?'on':''}" data-a="lvl${v}">${n}</button>`).join('')}<p>عدد الأسئلة</p>${[10,20,30].map(n=>`<button class="chip ${T()==n?'on':''}" data-a="tot${n}">${n}</button>`).join('')}<br><textarea id="cq" rows="3" placeholder="أسئلتكم الخاصة، كل سؤال في سطر. لسؤال اختلاف ابدأ السطر بـ: اختلاف:" style="width:90%">${esc(S.cq||'')}</textarea><br><button data-a="start">ابدأ اللعبة</button><button data-a="rename">↩ تراجع</button>`;
   else if(over()) {const w=S.score[0]>S.score[1]?0:1;app.innerHTML=`<h1>فاز ${esc(S.names[w])} 🏆</h1><div class="pod"><div class="blk b2"><b>${esc(S.names[1-w])}</b>${S.score[1-w]}</div><div class="blk b1"><b>${esc(S.names[w])}</b>${S.score[w]}</div></div><p style="white-space:pre-line">${esc(ending())}</p><button class="chip" data-a="undo">↩ تراجع</button><br><button data-a="again">جولة ثانية بنفس اللاعبين</button><button data-a="new">لعبة جديدة</button>`}
   else{
    const list=t=>Object.values(S.ans).filter(a=>a.team==t);
    app.innerHTML=board+`<p>${esc(S.note||'')}</p><p>السؤال ${S.i+1}${S.i<T()?' من '+T():' (كسر التعادل)'}</p><div class="type">${differ()?'اختلاف: كل واحد جواب غير':'اتفاق: كلكم نفس الجواب'}</div><div class="type">${LV[lv()]}· ${PT[lv()]}</div><div class="q">${esc(question())}</div>${S.show?'':`<div class="bar"><i style="width:${left()/dur()*100}%"></i></div><div class="tm">${left()}</div>`}`+
    (S.show?`<div class="score ${S.pt.some(x=>x!==null)?'done':''}">${[0,1].map(t=>`<div class="t t${t} on"><h2>${esc(S.names[t])}</h2>${list(t).map(a=>`<div class="a"><small>${esc(a.name)}</small><br>${esc(a.text)}</div>`).join('')||'<p>ما وصل جواب</p>'}<p class="${S.pt[t]===true?'ok':S.pt[t]===false?'no':''}">${esc(verdict(t))}</p></div>`).join('')}</div><p>مين جاوب صح؟</p>${[['both','✅ الجميع صح',S.pt[0]&&S.pt[1]],...[0,1].map(t=>['win'+t,esc(S.names[t]),S.pt[t]&&!S.pt[1-t]])].map(([a,n,on])=>`<button class="chip ${on?'on':''}" data-a="${a}">${n}</button>`).join('')}<button class="chip" data-a="none">❌ ما حد جاوب صح</button><br><button data-a="next">السؤال التالي</button>`
-    :`<p>${[0,1].map(t=>`${esc(S.names[t])}: ${list(t).length} من ${members(t).length}`).join(' | ')}</p><button ${S.auto?'hidden':''} data-a="show">اعرض الإجابات</button>`)+`<br><button class="chip" data-a="pause">${S.paused?'▶ استمر':'⏸ إيقاف'}</button><button class="chip" data-a="skipq">⏭ تخطي</button><button class="chip" data-a="delq">🗑 احذف للأبد</button><button class="chip" data-a="undo" ${(S.undo||[]).length?'':'disabled'}>↩ تراجع</button><button class="chip" data-a="tvlink">📺 شاشة عرض</button><button class="chip" data-a="new">لعبة جديدة</button>`;
+    :`<p>${[0,1].map(t=>`${esc(S.names[t])}: ${list(t).length} من ${members(t).length}`).join(' | ')}</p><button ${S.auto&&!S.backed?'hidden':''} data-a="show">اعرض الإجابات</button>`)+`<br><button class="chip" data-a="pause">${S.paused?'▶ استمر':'⏸ إيقاف'}</button><button class="chip" data-a="skipq">⏭ تخطي</button><button class="chip" data-a="delq">🗑 احذف للأبد</button><button class="chip" data-a="undo">↩ تراجع</button><button class="chip" data-a="tvlink">📺 شاشة عرض</button><button class="chip" data-a="new">لعبة جديدة</button>`;
   }
   if(S.auto&&S.named&&!over()){
    const p=players.me;
@@ -198,16 +202,17 @@ function host(){
  app.onclick=e=>{
   const a=e.target.dataset.a; if(!a)return;
   if(a=='resume')return go();
-  if(a=='how'){app.innerHTML='<p>١) المنظم يسمي الفريقين ويبدأ.<br>٢) كل لاعب يصور الباركود ويختار فريقه.<br>٣) الكل يجاوب نفس السؤال: اتفاق يعني نفس الجواب، واختلاف يعني كل واحد جواب غير.<br>بعد كل سؤال الهوست (أو صاحب اللعبة إذا ما فيه هوست) يقرر الصح والغلط.<br>السهل بنقطة، والمتوسط بنقطتين، والصعب بـ3 نقاط ووقته أطول.</p><button data-a="back">رجوع</button>';return}
-  if(a=='hist'){app.innerHTML='<p>'+(hist().slice(-8).reverse().map(h=>new Date(h.d).toLocaleDateString('ar')+': '+esc(h.n[0])+' '+h.s[0]+' - '+h.s[1]+' '+esc(h.n[1])).join('<br>')||'ما لعبتوا لسه')+'</p><button data-a="back">رجوع</button>';return}
-  if(a=='play'){app.innerHTML='<button data-a="player">ادخل لعبة موجودة (لاعب)</button><br><button data-a="host">ألعب بهوست (أنا المنظم)</button><br><button data-a="solo">ألعب بدون هوست (أنا ألعب)</button><br><button class="key" data-a="back">رجوع</button>';return}
+  if(a=='how'){app.innerHTML='<p>١) المنظم يسمي الفريقين ويبدأ.<br>٢) كل لاعب يصور الباركود ويختار فريقه.<br>٣) الكل يجاوب نفس السؤال: اتفاق يعني نفس الجواب، واختلاف يعني كل واحد جواب غير.<br>بعد كل سؤال الهوست (أو صاحب اللعبة إذا ما فيه هوست) يقرر الصح والغلط.<br>السهل بنقطة، والمتوسط بنقطتين، والصعب بـ3 نقاط ووقته أطول.</p><button data-a="back">↩ تراجع</button>';return}
+  if(a=='hist'){app.innerHTML='<p>'+(hist().slice(-8).reverse().map(h=>new Date(h.d).toLocaleDateString('ar')+': '+esc(h.n[0])+' '+h.s[0]+' - '+h.s[1]+' '+esc(h.n[1])).join('<br>')||'ما لعبتوا لسه')+'</p><button data-a="back">↩ تراجع</button>';return}
+  if(a=='menu'){sessionStorage.go='menu';delete sessionStorage.back;return location.reload()}
+  if(a=='play'){app.innerHTML='<button data-a="player">ادخل لعبة موجودة (لاعب)</button><br><button data-a="host">ألعب بهوست (أنا المنظم)</button><br><button data-a="solo">ألعب بدون هوست (أنا ألعب)</button><br><button class="key" data-a="back">↩ تراجع</button>';return}
   if(a=='host'||a=='solo'){S.auto=a=='solo';return go()}
   if(a=='me0'||a=='me1'){const name=$('#me').value.trim().slice(0,20);if(!name)return;S.me={name,team:+a[2]};local()}
   if(a=='mine'){submit('me',$('#my').value.trim());return draw()}
   if(a=='back')return location.reload();
   if(a=='player'){
    let m=null;try{m=JSON.parse(localStorage.me)}catch(e){}
-   app.innerHTML=''+(m?`<button data-a="return">ارجع للعبتك يا ${esc(m.name)}</button><p>أو ادخل لعبة ثانية</p>`:'')+'<input id="gc" inputmode="numeric" placeholder="رقم اللعبة"><br><button data-a="enter">ادخل</button><button data-a="back">رجوع</button><p>أو صوّر الباركود من شاشة المنظم</p>';
+   app.innerHTML=''+(m?`<button data-a="return">ارجع للعبتك يا ${esc(m.name)}</button><p>أو ادخل لعبة ثانية</p>`:'')+'<input id="gc" inputmode="numeric" placeholder="رقم اللعبة"><br><button data-a="enter">ادخل</button><button data-a="menu">↩ تراجع</button><p>أو صوّر الباركود من شاشة المنظم</p>';
    return;
   }
   if(a=='return'){location.search='?g='+JSON.parse(localStorage.me).g;return}
@@ -243,7 +248,8 @@ function host(){
   draw();
  };
  function go(){
- app.textContent='لحظة، نجهز اللعبة…';
+ const msg=t=>app.innerHTML='<p>'+esc(t)+'</p><button class="key" data-a="menu">↩ تراجع</button>';
+ msg('لحظة، نجهز اللعبة…');
  awake();
  const peer=new Peer(S.id);
  peer.on('open',()=>{
@@ -280,16 +286,17 @@ function host(){
  peer.on('error',e=>{
   if(peer.open)return;
   if(e.type=='unavailable-id'){S.id=newId();localStorage.ammar=JSON.stringify(S);location.reload()}
-  else app.textContent='تعذر الاتصال ('+e.type+')، حدّث الصفحة أو جرّب شبكة ثانية';
+  else msg('تعذر الاتصال ('+e.type+')، حدّث الصفحة أو جرّب شبكة ثانية');
  });
- setTimeout(()=>{if(!peer.open)app.textContent='الاتصال متأخر، حدّث الصفحة أو جرّب شبكة ثانية'},15000);
+ setTimeout(()=>{if(!peer.open)msg('الاتصال متأخر، حدّث الصفحة أو جرّب شبكة ثانية')},15000);
  }
  const awake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
  if(S.started&&!over()) app.innerHTML=`<p>عندك لعبة ما خلصت: ${esc(S.names[0])} ${S.score[0]}، ${esc(S.names[1])} ${S.score[1]}</p><button data-a="resume">أكمل اللعبة</button><button data-a="fresh">لعبة جديدة</button><br><button class="key" data-a="player">أنا لاعب</button>`;
  else{
   if(S.named)S=fresh(newId(),['الفريق الأول','الفريق الثاني']);
-  if(sessionStorage.go){S.auto=sessionStorage.go=='solo';delete sessionStorage.go;go()}
+  if(sessionStorage.go=='menu'){delete sessionStorage.go;app.innerHTML='<p></p>';setTimeout(()=>{app.innerHTML='<button data-a="play" hidden></button>';app.querySelector('[data-a=play]').click()})}
+  else if(sessionStorage.go){S.auto=sessionStorage.go=='solo';delete sessionStorage.go;go()}
   else app.innerHTML='<p>فريقين، سؤال، وجواب من جوالك. اتفقوا أو اختلفوا!</p><button data-a="play">العب</button><br><button class="key" data-a="how">كيف تلعب؟</button> <button class="key" data-a="hist">سجل الألعاب</button>';
  }
 }
@@ -299,12 +306,13 @@ function tv(){
  new QRCode($('#qr'),{text:location.href.split(/[?#]/)[0]+'?g='+id,width:200,height:200});
  $('#code').textContent='رقم اللعبة: '+id.replace('ammar-','');
  const view=()=>{
-  if(!s){app.textContent='جاري الاتصال…';return}
+  if(!s){app.innerHTML='<p>جاري الاتصال…</p><br><button class="key" data-h="home">↩ تراجع</button>';return}
   const sc=`<div class="score">${[0,1].map(t=>`<div class="t t${t} on"><h2>${esc(s.names[t])}</h2><div class="n tvn">${s.score[t]}</div></div>`).join('')}</div>`;
   $('#join').hidden=s.over||s.show;
   const w=s.score[0]>s.score[1]?0:1;
-  app.innerHTML=sc+(s.over?`<h1 class="tvq">فاز ${esc(s.names[w])} 🏆</h1><p style="white-space:pre-line">${esc(s.end)}</p>`:!s.started?'<p class="tvq">الكل يصور الباركود…</p>':`<p>${esc(s.note)}</p><p>السؤال ${s.i+1}· ${['','بنقطة','بنقطتين','بـ3 نقاط'][s.worth]}</p><div class="type">${s.differ?'اختلاف: كل واحد جواب غير':'اتفاق: كلكم نفس الجواب'}</div><div class="type">${['🟢 سهل','🟡 متوسط','🔴 صعب'][s.level]}</div><div class="q tvq">${esc(s.q)}</div>`+(s.result?s.result.map((x,t)=>`<div class="a">${esc(x.verdict)}<br>${x.list.map(esc).join('<br>')}</div>`).join(''):s.show?'<p>⏳</p>':`<div class="bar"><i style="width:${s.left/s.dur*100}%"></i></div><div class="tm">${s.left}</div>`));
+  app.innerHTML=sc+(s.over?`<h1 class="tvq">فاز ${esc(s.names[w])} 🏆</h1><p style="white-space:pre-line">${esc(s.end)}</p>`:!s.started?'<p class="tvq">الكل يصور الباركود…</p>':`<p>${esc(s.note)}</p><p>السؤال ${s.i+1}· ${['','بنقطة','بنقطتين','بـ3 نقاط'][s.worth]}</p><div class="type">${s.differ?'اختلاف: كل واحد جواب غير':'اتفاق: كلكم نفس الجواب'}</div><div class="type">${['🟢 سهل','🟡 متوسط','🔴 صعب'][s.level]}</div><div class="q tvq">${esc(s.q)}</div>`+(s.result?s.result.map((x,t)=>`<div class="a">${esc(x.verdict)}<br>${x.list.map(esc).join('<br>')}</div>`).join(''):s.show?'<p>⏳</p>':`<div class="bar"><i style="width:${s.left/s.dur*100}%"></i></div><div class="tm">${s.left}</div>`))+'<br><button class="key" data-h="home">↩ تراجع</button>';
  };
+ app.onclick=e=>{if(e.target.dataset.h=='home')location.href=location.pathname};
  peer.on('open',()=>{const c=peer.connect(id);c.on('open',()=>c.send({tv:1}));c.on('data',d=>{s=d;view()});c.on('close',()=>{app.textContent='انقطع الاتصال، حدّث الصفحة'})});
  peer.on('error',()=>{app.textContent='ما لقينا اللعبة، تأكد من الرابط'});
  setInterval(()=>{const el=$('.tm');if(el&&s&&!s.paused&&el.textContent>0){el.textContent--;const b=$('.bar i');if(b)b.style.width=el.textContent/s.dur*100+'%'}},1000);
@@ -323,7 +331,7 @@ function player(){
   let h;
   if(s.team===null){
    h=''+(pick===null?'<p>أنت من أي فريق؟</p>'+[0,1].map(t=>`<button data-t="${t}" class="t${t}" style="color:#fff">${esc(s.names[t])}</button>`).join('')
-    :`<h2>${esc(s.names[pick])}</h2><input id="nm" placeholder="اكتب اسمك"><br><button data-j="1">ادخل</button><button data-b="1">رجوع</button>`);
+    :`<h2>${esc(s.names[pick])}</h2><input id="nm" placeholder="اكتب اسمك"><br><button data-j="1">ادخل</button><button data-b="1">↩ تراجع</button>`)+(pick===null?'<br><button class="key" data-h="home">↩ تراجع</button>':'');
   }else{
    h=`<h2 class="type">${esc(s.names[s.team])}</h2>`;
    if(s.over)h+='<p>خلصت اللعبة، طالعوا الشاشة الكبيرة 🏆</p>';
@@ -345,6 +353,7 @@ function player(){
   if(s.result&&s.team!==null){const ok=s.result[s.team].pt,key=s.i+':'+ok;if(ok!==null&&key!==lastRes){lastRes=key;SND[ok?'good':'bad']();vib(ok?[100,60,100]:[300])}}
   if(!s.over)won=0;
   if(s.over&&!won){won=1;confetti();SND.win();vib([200,100,200,100,400])}
+  if(s.team!==null)h+='<br><button class="key" data-h="leave">↩ تراجع</button>';
   app.innerHTML=h;
   const t=$('#tx')||$('#nm');
   if(t&&key==t.id+t.dataset.i){t.value=val;if(focus)t.focus()}
@@ -352,15 +361,16 @@ function player(){
  setInterval(()=>{const el=$('.tm');if(el&&el.textContent>0&&!(last&&last.paused)){el.textContent--;const b=$('.bar i');if(b&&last){b.style.width=el.textContent/last.dur*100+'%';b.className=el.textContent<=5?'red':''}if(+el.textContent<=5&&+el.textContent>0){SND.tick();vib(30)}}},1000);
  const join=()=>c.send({join:id,name:me.name,team:me.team});
  function connect(){
-  app.textContent='جاري الاتصال…';
+  app.innerHTML='<p>جاري الاتصال…</p><br><button class="key" data-h="home">↩ تراجع</button>';
   c=peer.connect(code);
   c.on('open',()=>{if(me)join();else c.send({hello:1})});
   c.on('data',s=>{if(s.kicked){out=true;clearTimeout(again);delete localStorage.me;me=null;app.innerHTML='<p>المنظم طلّعك من اللعبة</p><button data-h="home">الصفحة الرئيسية</button>';return}if(out||(me&&s.team===null))return;last=s;view()});
-  c.on('close',()=>{if(out)return;app.innerHTML='<p>انقطع الاتصال، نحاول نرجعك…</p><button data-r="1">اتصل الحين</button>';retry()});
+  c.on('close',()=>{if(out)return;app.innerHTML='<p>انقطع الاتصال، نحاول نرجعك…</p><button data-r="1">اتصل الحين</button><br><button class="key" data-h="home">↩ تراجع</button>';retry()});
  }
  app.onclick=e=>{
   const d=e.target.dataset;
   if(d.h=='retry')return location.reload();
+  if(d.h=='leave'){if(confirm('تطلع من فريقك وترجع لاختيار الفريق؟')){delete localStorage.me;location.reload()}return}
   if(d.h=='home'){location.href=location.pathname;return}
   if(d.t){pick=+d.t;view()}
   if(d.b){pick=null;view()}

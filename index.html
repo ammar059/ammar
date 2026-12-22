@@ -655,6 +655,14 @@ function player(){
  peer.on('error',e=>{if(e.type=='peer-unavailable'&&me)retry();app.innerHTML='<p>المنظم مو موجود الحين، أو رقم اللعبة غلط</p><button data-h="retry">حاول مرة ثانية</button><br><button class="key" data-h="home">الصفحة الرئيسية</button>'});
 }
 </scr~ipt>
+<style>#app:has(.q) .hd{display:none}body{display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100dvh}#app{width:100%}@media(max-width:600px){#app>button:not(.key):not(.chip){display:block;width:100%;margin:14px 0;padding:20px;font-size:1.5rem}.hd svg{width:240px;max-width:70%}.key{font-size:1.1rem}}</style>
+<script>
+{const e=document.getElementById('app');let w=0;
+const fit=()=>{w=0;e.style.zoom=1;const h=Math.min(e.scrollHeight+40,750);let z=Math.max(1,Math.min(innerWidth/900,innerHeight/h));e.style.zoom=z;
+ while(z>1&&document.documentElement.scrollWidth>innerWidth+2)e.style.zoom=z=Math.max(1,z-.1)};
+const later=()=>{w=w||requestAnimationFrame(fit)};
+new MutationObserver(later).observe(e,{childList:true,subtree:true});addEventListener('resize',later);document.fonts.ready.then(later);later()}
+</scr~ipt>
 </body>
 </html>
 

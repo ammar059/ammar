@@ -346,7 +346,7 @@ let AC;function tone(f,d,t=0){if(muted())return;try{AC=AC||new (window.AudioCont
 const SND={tick:()=>tone(880,.06),good:()=>{tone(660,.12);tone(880,.2,.13)},bad:()=>tone(180,.35),hard:()=>[220,277,330,440].forEach((f,i)=>tone(f,.22,i*.18)),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.15))};
 const vib=p=>{if(muted())return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}});
-const LV=['🟢 سهل','🟡 متوسط','🔴 صعب'], PT=['بنقطة','بنقطتين','بـ3 نقاط 🔥'];
+const LV=['🟢 عادي','🟡 أقوى','🔥 الأخير'], PT=['بنقطة','بنقطتين','بـ3 نقاط 🔥'];
 (()=>{const b=document.createElement('button');b.id='mute';b.className='chip';b.style.cssText='position:fixed;top:4px;left:4px;z-index:5';const show=()=>{b.textContent=muted()?'🔇':'🔊';b.title=muted()?'شغّل الصوت':'كتم الصوت'};b.onclick=()=>{localStorage.mute=muted()?'0':'1';show()};show();document.body.appendChild(b)})();
 const EM=['🦅','🐺','🦁','🔥','⚡','🌟','🚀','🐯'];
 const bad=()=>{try{return JSON.parse(localStorage.bad)}catch(e){return[]}};
@@ -458,7 +458,7 @@ function host(){
   $('#join').hidden=!S.named||over()||S.show;
   const board=`<div class="score">${[0,1].map(t=>`<div class="t t${t} ${S.started?'on':''}"><h2>${esc(S.names[t])}</h2><div class="n">${S.score[t]}</div>${S.started&&!S.auto?`<div class="pm"><button data-a="plus${t}">+</button><button data-a="minus${t}">−</button></div>`:''}<small>${Object.entries(players).filter(([k,p])=>p.team==t&&alive(k,p)).map(([k,p])=>esc(p.name)+(k=='me'?'':`<button class="key" data-a="kick:${esc(k)}">✖</button>`)).join(' ')}</small></div>`).join('')}</div>`;
   if(!S.named) app.innerHTML=`<p>سمّوا الفريقين</p>${[0,1].map(t=>`<select id="e${t}">${EM.map((e,j)=>`<option ${j==t?'selected':''}>${e}</option>`).join('')}</select><input id="n${t}" placeholder="اسم الفريق ${t?'الثاني':'الأول'}"><br>`).join('')}<button data-a="named">التالي</button><br><button class="key" data-a="menu">↩ تراجع</button>`;
-  else if(!S.started) app.innerHTML=`${board}<button class="chip" data-a="log">📒 سجل الألعاب</button><p>كم لاعب في كل فريق؟</p>${[2,3].map(n=>`<button class="chip ${S.size==n?'on':''}" data-a="sz${n}">${n} ضد ${n}</button>`).join('')}<p>الفئات</p><div><button class="chip ${(S.cats||[]).length==CATS.length?'on':''}" data-a="cat:الجميع">الجميع</button>${CATS.map(c=>`<button class="chip ${(S.cats||[]).includes(c)?'on':''}" data-a="cat:${c}">${c}</button>`).join('')}</div><p>مدة السؤال</p>${[10,20,30].map(n=>`<button class="chip ${(S.dur||20)==n?'on':''}" data-a="dur${n}">${n} ث</button>`).join('')}<p>المستوى</p>${[[-1,'متدرج (سهل ثم متوسط ثم صعب)'],[0,'كله سهل'],[1,'كله متوسط'],[2,'كله صعب']].map(([v,n])=>`<button class="chip ${(S.lvl??-1)==v?'on':''}" data-a="lvl${v}">${n}</button>`).join('')}<p>عدد الأسئلة</p>${[10,20,30].map(n=>`<button class="chip ${T()==n?'on':''}" data-a="tot${n}">${n}</button>`).join('')}<br><textarea id="cq" rows="3" placeholder="أسئلتكم الخاصة، كل سؤال في سطر. لسؤال اختلاف ابدأ السطر بـ: اختلاف:" style="width:90%">${esc(S.cq||'')}</textarea><br><button data-a="start">ابدأ اللعبة</button><button data-a="rename">↩ تراجع</button>`;
+  else if(!S.started) app.innerHTML=`${board}<button class="chip" data-a="log">📒 سجل الألعاب</button><p>كم لاعب في كل فريق؟</p>${[2,3].map(n=>`<button class="chip ${S.size==n?'on':''}" data-a="sz${n}">${n} ضد ${n}</button>`).join('')}<p>الفئات</p><div><button class="chip ${(S.cats||[]).length==CATS.length?'on':''}" data-a="cat:الجميع">الجميع</button>${CATS.map(c=>`<button class="chip ${(S.cats||[]).includes(c)?'on':''}" data-a="cat:${c}">${c}</button>`).join('')}</div><p>مدة السؤال</p>${[10,20,30].map(n=>`<button class="chip ${(S.dur||20)==n?'on':''}" data-a="dur${n}">${n} ث</button>`).join('')}<p>نقاط الأسئلة</p>${[[-1,'متدرجة (1 ثم 2 ثم 3)'],[0,'كلها بنقطة'],[1,'كلها بنقطتين'],[2,'كلها بـ3 نقاط']].map(([v,n])=>`<button class="chip ${(S.lvl??-1)==v?'on':''}" data-a="lvl${v}">${n}</button>`).join('')}<p>عدد الأسئلة</p>${[10,20,30].map(n=>`<button class="chip ${T()==n?'on':''}" data-a="tot${n}">${n}</button>`).join('')}<br><textarea id="cq" rows="3" placeholder="أسئلتكم الخاصة، كل سؤال في سطر. لسؤال اختلاف ابدأ السطر بـ: اختلاف:" style="width:90%">${esc(S.cq||'')}</textarea><br><button data-a="start">ابدأ اللعبة</button><button data-a="rename">↩ تراجع</button>`;
   else if(over()) {const w=S.score[0]>S.score[1]?0:1;app.innerHTML=`<h1>فاز ${esc(S.names[w])} 🏆</h1><div class="pod"><div class="blk b2"><b>${esc(S.names[1-w])}</b>${S.score[1-w]}</div><div class="blk b1"><b>${esc(S.names[w])}</b>${S.score[w]}</div></div><p style="white-space:pre-line">${esc(ending())}</p><button class="chip" data-a="undo">↩ تراجع</button><br><button data-a="again">جولة ثانية بنفس اللاعبين</button><button data-a="new">لعبة جديدة</button>`}
   else{
    const list=t=>Object.values(S.ans).filter(a=>a.team==t);
@@ -718,7 +718,7 @@ gen:`أول 6 حروف بترتيب أبجد هوز|الترتيب الأبجد�
 أول 6 أعداد أولية|من الأصغر|2|3|5|7|11|13
 أول 6 أشهر ميلادية|بالترتيب|يناير|فبراير|مارس|أبريل|مايو|يونيو`,
 hi:`أول 6 خلفاء أمويين|بالترتيب|معاوية بن أبي سفيان/معاوية|يزيد بن معاوية/يزيد|معاوية بن يزيد/معاوية الثاني|مروان بن الحكم/مروان|عبدالملك بن مروان/عبدالملك|الوليد بن عبدالملك/الوليد
-أول 6 خلفاء عباسيين|بالترتيب|السفاح/أبو العباس|المنصور/أبو جعفر المنصور|المهدي|الهادي|هارون الرشيد/الرشيد|الأمين
+أول 6 خلفاء عباسيين|ميلادية|بالترتيب|السفاح/أبو العباس|المنصور/أبو جعفر المنصور|المهدي|الهادي|هارون الرشيد/الرشيد|الأمين
 أول 6 سلاطين عثمانيين|بالترتيب|عثمان الأول/عثمان|أورخان|مراد الأول|بايزيد الأول/بايزيد|محمد الأول/محمد جلبي|مراد الثاني
 أول 6 رؤساء لأمريكا|بالترتيب|جورج واشنطن/واشنطن|جون آدامز|توماس جيفرسون/جيفرسون|جيمس ماديسون/ماديسون|جيمس مونرو/مونرو|جون كوينسي آدامز/كوينسي آدامز
 أول 6 أمناء عامين للأمم المتحدة|بالترتيب|تريغفي لي|داغ همرشولد/همرشولد|يو ثانت|كورت فالدهايم/فالدهايم|خافيير بيريز دي كويار/دي كويار|بطرس غالي`,
@@ -757,14 +757,28 @@ is:`أركان الإيمان الستة|ترتيب حديث جبريل|الإي
 آخر 6 أشهر هجرية، ابدأ من آخر السنة|التقويم الهجري|ذو الحجة|ذو القعدة|شوال|رمضان|شعبان|رجب
 أول 6 من تولوا الخلافة|بالترتيب الزمني|أبو بكر الصديق/أبو بكر|عمر بن الخطاب/عمر|عثمان بن عفان/عثمان|علي بن أبي طالب/علي|الحسن بن علي/الحسن|معاوية بن أبي سفيان/معاوية
 أعمال الوضوء بالترتيب|من الكفين إلى القدمين|غسل الكفين/الكفين|المضمضة والاستنشاق/المضمضة|غسل الوجه/الوجه|غسل اليدين إلى المرفقين/اليدين|مسح الرأس/الرأس|غسل الرجلين/الرجلين/القدمين`};
-const B={};for(const k in Q)B[k]=Q[k].split('\n').map(l=>{const[q,n,...a]=l.split('|');return{q,n,a}}).filter(x=>!/حروف|أبجد|هوز|أمناء|أمويين|العناصر الستة/.test(x.q));
-`co|دول مجلس التعاون الخليجي|كلها ستة|السعودية|الإمارات|الكويت|قطر|البحرين|عمان/عُمان
-tv|أبطال مسلسل Friends|الشخصيات الستة|روس|رايتشل/ريتشل|مونيكا|تشاندلر|جوي|فيبي
-gen|أول 6 أشهر هجرية|بالترتيب|محرم|صفر|ربيع الأول|ربيع الآخر/ربيع الثاني|جمادى الأولى|جمادى الآخرة/جمادى الثانية
+const B={};for(const k in Q)B[k]=Q[k].split('\n').map(l=>{const[q,n,...a]=l.split('|');return{q,n,a}}).filter(x=>!/حروف|أبجد|هوز|أمناء|أمويين|عباسيين|ميلادية|العناصر الستة/.test(x.q));
+`mv|أبطال مسلسل Friends|الشخصيات الستة|روس|رايتشل/ريتشل|مونيكا|تشاندلر|جوي|فيبي
 gen|أول 6 أبراج|بالترتيب من الحمل|الحمل|الثور|الجوزاء|السرطان|الأسد|العذراء
-geo|أكبر دول أفريقيا|حسب المساحة|الجزائر|الكونغو الديمقراطية/الكونغو|السودان|ليبيا|تشاد|النيجر
 hi|أول 6 دول استضافت كأس العالم|من 1930 إلى 1958|الأوروغواي/أوروغواي|إيطاليا|فرنسا|البرازيل|سويسرا|السويد
-sci|ألوان قوس قزح من الأحمر|أول ستة بالترتيب|أحمر|برتقالي|أصفر|أخضر|أزرق|نيلي`.split('\n').forEach(l=>{const[k,q,n,...a]=l.split('|');(B[k]=B[k]||[]).push({q,n,a})});
+
+sci|أبعد الكواكب عن الشمس|الأبعد أولاً|نبتون|أورانوس|زحل|المشتري|المريخ|الأرض
+sci|أكبر أقمار المجموعة الشمسية|حسب القطر|غانيميد|تيتان|كاليستو|آيو|القمر/قمر الأرض|أوروبا/يوروبا
+sci|الغازات النبيلة الطبيعية|في الجدول الدوري|الهيليوم|النيون|الأرجون/الآرغون|الكريبتون|الزينون|الرادون
+qr|أول 6 سور في جزء تبارك|ترتيب المصحف|الملك|القلم|الحاقة|المعارج|نوح|الجن
+qr|أول 6 سور في جزء قد سمع|ترتيب المصحف|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون
+qr|أول 6 سور بعد سورة الكهف|ترتيب المصحف|مريم|طه|الأنبياء|الحج|المؤمنون|النور
+qr|أول 6 سور بعد سورة يس|ترتيب المصحف|الصافات|ص|الزمر|غافر|فصلت|الشورى
+fb|أكثر الأندية فوزاً بدوري أبطال أوروبا|حتى 2026|ريال مدريد|ميلان|بايرن ميونخ|ليفربول|برشلونة|أياكس
+fb|أول 6 منتخبات فازت بكأس العالم|بالترتيب|الأوروغواي/أوروغواي|إيطاليا|ألمانيا|البرازيل|إنجلترا|الأرجنتين
+geo|أكبر دول العالم مساحة|أول ستة|روسيا|كندا|الصين|أمريكا/الولايات المتحدة|البرازيل|أستراليا
+geo|أكبر دول آسيا مساحة|بدون روسيا|الصين|الهند|كازاخستان|السعودية|إندونيسيا|إيران
+gen|لغات الأمم المتحدة الرسمية|كلها ستة|العربية|الإنجليزية|الفرنسية|الإسبانية|الروسية|الصينية
+gen|ألوان مكعب روبيك|المكعب الأصلي|أبيض|أصفر|أحمر|برتقالي|أزرق|أخضر
+gen|آخر 6 أبراج|بالترتيب من الميزان|الميزان|العقرب|القوس|الجدي|الدلو|الحوت
+mv|أبطال Avengers الأصليين|فيلم 2012|آيرون مان/ايرون مان|كابتن أمريكا|ثور|هالك|بلاك ويدو/الأرملة السوداء|هوك آي
+co|الدول المؤسسة للاتحاد الأوروبي|الجماعة الأوروبية الأولى|فرنسا|ألمانيا|إيطاليا|هولندا|بلجيكا|لوكسمبورغ
+hi|أول 6 مدن استضافت الأولمبياد|1896 إلى 1920|أثينا|باريس|سانت لويس|لندن|ستوكهولم|أنتويرب`.split('\n').filter(Boolean).forEach(l=>{const[k,q,n,...a]=l.split('|');(B[k]=B[k]||[]).push({q,n,a})});
 const tlog=()=>{try{return JSON.parse(localStorage.top6_log)||[]}catch(e){return[]}},tsave=l=>{try{localStorage.top6_log=JSON.stringify(l)}catch(e){}};
 const $=s=>document.querySelector(s),COL=['var(--t0)','var(--t1)'],PTS=[100,200,300,400,500,600];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');

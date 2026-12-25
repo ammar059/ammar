@@ -205,7 +205,7 @@ const bar=()=>{const v=G&&G.view,play=v=='board'||v=='q';return`<div class="top"
 function go(v){G.view=v;save();draw()}
 function draw(){
  clearInterval(tick);document.querySelectorAll('canvas').forEach(c=>c.remove());scrollTo(0,0);
- if(!G){const n=games().length;app.innerHTML=`<div class="brand">${LOGO}</div><div class="logo xl">مين قدها</div><div class="strip">${['g','s','f','e','r','l'].map(k=>ART[k]).join('')}</div><p style="color:var(--m)">فريقين، ست فئات، واللي يعرف أكثر يفوز</p><div class="box"><button class="main" data-a="new">لعبة جديدة</button><div class="row"><button data-a="mine">ألعابي (${n})</button></div><a class="all" href="index.html">🏠 كل الألعاب</a></div>`;return}
+ if(!G){const n=games().length;app.innerHTML=`<div class="brand">${LOGO}</div><div class="logo xl">مين قدها</div><div class="strip">${['g','s','f','e','r','l'].map(k=>ART[k]).join('')}</div><p style="color:var(--m)">فريقين، ست فئات، واللي يعرف أكثر يفوز</p><div class="box"><button class="main" data-a="new">لعبة جديدة</button><div class="row"><button data-a="mine">ألعابي (${n})</button></div><a class="all" href="index.html">↩ تراجع</a></div>`;return}
  const v=G.view;
  if(v=='names')app.innerHTML=bar()+`<div class="brand">${LOGO}</div><h2>أسماء الفرق</h2><div class="box">${[0,1].map(t=>`<p style="color:${COL[t]};margin:10px">الفريق ${t?'الثاني':'الأول'}</p><input id="n${t}" maxlength="18" value="${esc(G.names[t])}">`).join('')}<div class="row"><button class="main" data-a="toss">سوّ القرعة</button></div></div>`;
  else if(v=='toss')app.innerHTML=bar()+`<h2>القرعة</h2><div class="box"><p>يبدأ</p><div class="big coin" style="--c:${COL[G.first]}">${esc(G.names[G.first])}</div><div class="row"><button class="main" data-a="cats">اختاروا الفئات</button></div></div>`;
@@ -455,7 +455,7 @@ function host(){
   localStorage.ammar=JSON.stringify(S);
   if(over()&&!S.won){S.won=1;SND.win();vib([200,100,200,100,400]);confetti();localStorage.hist=JSON.stringify([...hist(),{d:Date.now(),n:S.names,s:S.score}].slice(-20))}
    if(S.started){S.hid=S.hid||Date.now();const l=log(),g=l.find(x=>x.id==S.hid)||{id:S.hid,q:[]};if(!over()&&!g.q.includes(question()))g.q.push(question());g.S=S;try{localStorage.ej_log=JSON.stringify([g,...l.filter(x=>x.id!=S.hid)])}catch(e){}}
-  $('#join').hidden=!S.named||over()||S.show;
+  $('#join').hidden=!S.named||over()||(S.started&&!S.qr);
   const board=`<div class="score">${[0,1].map(t=>`<div class="t t${t} ${S.started?'on':''}"><h2>${esc(S.names[t])}</h2><div class="n">${S.score[t]}</div>${S.started&&!S.auto?`<div class="pm"><button data-a="plus${t}">+</button><button data-a="minus${t}">−</button></div>`:''}<small>${Object.entries(players).filter(([k,p])=>p.team==t&&alive(k,p)).map(([k,p])=>esc(p.name)+(k=='me'?'':`<button class="key" data-a="kick:${esc(k)}">✖</button>`)).join(' ')}</small></div>`).join('')}</div>`;
   if(!S.named) app.innerHTML=`<p>سمّوا الفريقين</p>${[0,1].map(t=>`<select id="e${t}">${EM.map((e,j)=>`<option ${j==t?'selected':''}>${e}</option>`).join('')}</select><input id="n${t}" placeholder="اسم الفريق ${t?'الثاني':'الأول'}"><br>`).join('')}<button data-a="named">التالي</button><br><button class="key" data-a="menu">↩ تراجع</button>`;
   else if(!S.started) app.innerHTML=`${board}<button class="chip" data-a="log">📒 سجل الألعاب</button><p>كم لاعب في كل فريق؟</p>${[2,3].map(n=>`<button class="chip ${S.size==n?'on':''}" data-a="sz${n}">${n} ضد ${n}</button>`).join('')}<p>الفئات</p><div><button class="chip ${(S.cats||[]).length==CATS.length?'on':''}" data-a="cat:الجميع">الجميع</button>${CATS.map(c=>`<button class="chip ${(S.cats||[]).includes(c)?'on':''}" data-a="cat:${c}">${c}</button>`).join('')}</div><p>مدة السؤال</p>${[10,20,30].map(n=>`<button class="chip ${(S.dur||20)==n?'on':''}" data-a="dur${n}">${n} ث</button>`).join('')}<p>نقاط الأسئلة</p>${[[-1,'متدرجة (1 ثم 2 ثم 3)'],[0,'كلها بنقطة'],[1,'كلها بنقطتين'],[2,'كلها بـ3 نقاط']].map(([v,n])=>`<button class="chip ${(S.lvl??-1)==v?'on':''}" data-a="lvl${v}">${n}</button>`).join('')}<p>عدد الأسئلة</p>${[10,20,30].map(n=>`<button class="chip ${T()==n?'on':''}" data-a="tot${n}">${n}</button>`).join('')}<br><textarea id="cq" rows="3" placeholder="أسئلتكم الخاصة، كل سؤال في سطر. لسؤال اختلاف ابدأ السطر بـ: اختلاف:" style="width:90%">${esc(S.cq||'')}</textarea><br><button data-a="start">ابدأ اللعبة</button><button data-a="rename">↩ تراجع</button>`;
@@ -464,7 +464,7 @@ function host(){
    const list=t=>Object.values(S.ans).filter(a=>a.team==t);
    app.innerHTML=board+`<p>${esc(S.note||'')}</p><p>السؤال ${S.i+1}${S.i<T()?' من '+T():' (كسر التعادل)'}</p><div class="type">${differ()?'اختلاف: كل واحد جواب غير':'اتفاق: كلكم نفس الجواب'}</div><div class="type">${LV[lv()]}· ${PT[lv()]}</div><div class="q">${esc(question())}</div>${S.show?'':`<div class="bar"><i style="width:${left()/dur()*100}%"></i></div><div class="tm">${left()}</div>`}`+
    (S.show?`<div class="score ${S.pt.some(x=>x!==null)?'done':''}">${[0,1].map(t=>`<div class="t t${t} on"><h2>${esc(S.names[t])}</h2>${list(t).map(a=>`<div class="a"><small>${esc(a.name)}</small><br>${esc(a.text)}</div>`).join('')||'<p>ما وصل جواب</p>'}<p class="${S.pt[t]===true?'ok':S.pt[t]===false?'no':''}">${esc(verdict(t))}</p></div>`).join('')}</div><p>مين جاوب صح؟</p>${[['both','✅ الجميع صح',S.pt[0]&&S.pt[1]],...[0,1].map(t=>['win'+t,esc(S.names[t]),S.pt[t]&&!S.pt[1-t]])].map(([a,n,on])=>`<button class="chip ${on?'on':''}" data-a="${a}">${n}</button>`).join('')}<button class="chip" data-a="none">❌ ما حد جاوب صح</button><br><button data-a="next">السؤال التالي</button>`
-    :`<p>${[0,1].map(t=>`${esc(S.names[t])}: ${list(t).length} من ${members(t).length}`).join(' | ')}</p><button data-a="show">يلا عطنا الأجوبة</button>`)+`<br><button class="chip" data-a="pause">${S.paused?'▶ استمر':'⏸ إيقاف'}</button><button class="chip" data-a="skipq">⏭ تخطي</button><button class="chip" data-a="delq">🗑 احذف للأبد</button><button class="chip" data-a="undo">↩ تراجع</button><button class="chip" data-a="tvlink">📺 شاشة عرض</button><button class="chip" data-a="new">لعبة جديدة</button>`;
+    :`<p>${[0,1].map(t=>`${esc(S.names[t])}: ${list(t).length} من ${members(t).length}`).join(' | ')}</p><button data-a="show">يلا عطنا الأجوبة</button>`)+`<br><button class="chip" data-a="pause">${S.paused?'▶ استمر':'⏸ إيقاف'}</button><button class="chip" data-a="skipq">⏭ تخطي</button><button class="chip" data-a="delq">🗑 احذف للأبد</button><button class="chip" data-a="undo">↩ تراجع</button><button class="chip" data-a="qr">📱 الباركود</button><button class="chip" data-a="tvlink">📺 شاشة عرض</button><button class="chip" data-a="new">لعبة جديدة</button>`;
   }
   if(S.auto&&S.named&&!over()){
    const p=players.me;
@@ -478,6 +478,7 @@ function host(){
  app.oninput=e=>{if(e.target.id=='cq')S.cq=e.target.value};
  app.onclick=e=>{
   const a=e.target.dataset.a; if(!a)return;
+   if(a=='qr')S.qr=!S.qr;
    if(a=='log'||a=='hist'){app.innerHTML='<h2>سجل الألعاب</h2>'+(log().map(g=>`<p>${esc(g.S.names[0])} ${g.S.score[0]} - ${g.S.score[1]} ${esc(g.S.names[1])} · ${new Date(g.id).toLocaleDateString('ar-SA-u-ca-gregory')} <button class="chip" data-a="lgo:${g.id}">أكمل</button><button class="chip" data-a="ldel:${g.id}">احذف</button></p>`).join('')||'<p>ما فيه ألعاب محفوظة</p>')+'<button data-a="back">↩ تراجع</button>';return}
    if(a=='back')return S.named?draw():location.reload();
    if(a.startsWith('lgo:')){const g=log().find(x=>x.id==a.slice(4));localStorage.ammar=JSON.stringify({...g.S,id:S.id,paused:false,end:Date.now()+30000});sessionStorage.go=g.S.auto?'solo':'host';sessionStorage.resume=1;return location.reload()}
@@ -575,12 +576,12 @@ function host(){
  }
  const awake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
- if(S.started&&!over()) app.innerHTML=`<p>عندك لعبة ما خلصت: ${esc(S.names[0])} ${S.score[0]}، ${esc(S.names[1])} ${S.score[1]}</p><button data-a="resume">أكمل اللعبة</button><button data-a="fresh">لعبة جديدة</button><br><button class="key" data-a="player">أنا لاعب</button><br><a class="key" href="index.html">🏠 كل الألعاب</a>`;
+ if(S.started&&!over()) app.innerHTML=`<p>عندك لعبة ما خلصت: ${esc(S.names[0])} ${S.score[0]}، ${esc(S.names[1])} ${S.score[1]}</p><button data-a="resume">أكمل اللعبة</button><button data-a="fresh">لعبة جديدة</button><br><button class="key" data-a="player">أنا لاعب</button><br><a class="key" href="index.html">↩ تراجع</a>`;
  else{
   if(S.named&&!sessionStorage.resume)S=fresh(newId(),['الفريق الأول','الفريق الثاني']);
   if(sessionStorage.go=='menu'){delete sessionStorage.go;app.innerHTML='<p></p>';setTimeout(()=>{app.innerHTML='<button data-a="play" hidden></button>';app.querySelector('[data-a=play]').click()})}
   else if(sessionStorage.go){delete sessionStorage.resume;S.auto=sessionStorage.go=='solo';delete sessionStorage.go;go()}
-  else app.innerHTML='<p>فريقين، سؤال، وجواب من جوالك. اتفقوا أو اختلفوا!</p><button data-a="play">العب</button><br><button class="key" data-a="how">كيف تلعب؟</button> <button class="key" data-a="hist">سجل الألعاب</button><br><a class="key" href="index.html">🏠 كل الألعاب</a>';
+  else app.innerHTML='<p>فريقين، سؤال، وجواب من جوالك. اتفقوا أو اختلفوا!</p><button data-a="play">العب</button><br><button class="key" data-a="how">كيف تلعب؟</button> <button class="key" data-a="hist">سجل الألعاب</button><br><a class="key" href="index.html">↩ تراجع</a>';
  }
 }
 
@@ -591,7 +592,7 @@ function tv(){
  const view=()=>{
   if(!s){app.innerHTML='<p>جاري الاتصال…</p><br><button class="key" data-h="home">↩ تراجع</button>';return}
   const sc=`<div class="score">${[0,1].map(t=>`<div class="t t${t} on"><h2>${esc(s.names[t])}</h2><div class="n tvn">${s.score[t]}</div></div>`).join('')}</div>`;
-  $('#join').hidden=s.over||s.show;
+  $('#join').hidden=s.over||s.started;
   const w=s.score[0]>s.score[1]?0:1;
   app.innerHTML=sc+(s.over?`<h1 class="tvq">فاز ${esc(s.names[w])} 🏆</h1><p style="white-space:pre-line">${esc(s.end)}</p>`:!s.started?'<p class="tvq">الكل يصور الباركود…</p>':`<p>${esc(s.note)}</p><p>السؤال ${s.i+1}· ${['','بنقطة','بنقطتين','بـ3 نقاط'][s.worth]}</p><div class="type">${s.differ?'اختلاف: كل واحد جواب غير':'اتفاق: كلكم نفس الجواب'}</div><div class="type">${['🟢 سهل','🟡 متوسط','🔴 صعب'][s.level]}</div><div class="q tvq">${esc(s.q)}</div>`+(s.result?s.result.map((x,t)=>`<div class="a">${esc(x.verdict)}<br>${x.list.map(esc).join('<br>')}</div>`).join(''):s.show?'<p>⏳</p>':`<div class="bar"><i style="width:${s.left/s.dur*100}%"></i></div><div class="tm">${s.left}</div>`))+'<br><button class="key" data-h="home">↩ تراجع</button>';
  };
@@ -804,9 +805,9 @@ function guess(t){const g=norm(t);if(!g)return;const A=cur().a.map(x=>x.split('/
  snap();msg='';if(i>=0){S.open[i]=S.turn;S.flip=i;S.score[S.turn]+=val(i);if(S.open.every(x=>x!=null))S.done=true;else pass()}else{S.wrong.push(t);msg='غلط';fail()}draw()}
 function next(){snap();if(++S.n>=S.list.length){S.v='end'}else question();draw()}
 function draw(){clearInterval(timer);if(S.v=='q'||S.v=='end')keep();
- const top=`<div class="row">${H.length?'<button data-a="undo">↩ تراجع</button>':''}<button data-a="home">🏠 الرئيسية</button>${S.v=='q'?`<span>${C[cat()].join(' ')} · سؤال ${S.n+1} من ${S.list.length}</span>`:''}${document.documentElement.requestFullscreen?'<button data-a="full">⛶ ملء الشاشة</button>':''}</div>`;
+ const top=`<div class="row">${H.length?'<button data-a="undo">↩ تراجع</button>':'<button data-a="home">↩ تراجع</button>'}<button data-a="home">🏠 الرئيسية</button>${S.v=='q'?`<span>${C[cat()].join(' ')} · سؤال ${S.n+1} من ${S.list.length}</span>`:''}${document.documentElement.requestFullscreen?'<button data-a="full">⛶ ملء الشاشة</button>':''}</div>`;
  let h='';
- if(S.v=='home')h=`<div class="mid"><h1>توب 6</h1><p>ستة أجوبة مخفية، واللي يعرف أكثر يفوز</p><button class="m" data-a="new">لعبة جديدة</button><button data-a="log">📒 سجل الألعاب</button><button data-a="how">كيف تلعب؟</button><a class="b" href="index.html">كل الألعاب</a></div>`;
+ if(S.v=='home')h=`<div class="mid"><h1>توب 6</h1><p>ستة أجوبة مخفية، واللي يعرف أكثر يفوز</p><button class="m" data-a="new">لعبة جديدة</button><button data-a="log">📒 سجل الألعاب</button><button data-a="how">كيف تلعب؟</button><a class="b" href="index.html">↩ تراجع</a></div>`;
  else if(S.v=='how')h=top+`<div class="mid"><h2>كيف تلعب</h2><p>تحددون عدد الأسئلة ووقت كل دور، والأسئلة منوعة.</p><p>كل سؤال له 6 أجوبة، من 100 إلى 600، والوقت تحددونه قبل البداية.</p><p>المربع الذهبي نقاطه دبل.</p><p>التلميح والإجابتين: إذا استخدمتها تنقفل 5 أسئلة وترجع.</p></div>`;
  else if(S.v=='names')h=top+`<div class="mid"><h2>أسماء الفرق</h2><input id="n0" maxlength="18" value="الفريق الأول"><input id="n1" maxlength="18" value="الفريق الثاني"><button class="m" data-a="toss">سوّوا القرعة</button></div>`;
   else if(S.v=='log')h=top+`<div class="mid"><h2>سجل الألعاب</h2>${tlog().map(g=>`<div class="row">${esc(g.S.names[0])} ${g.S.score[0]} - ${g.S.score[1]} ${esc(g.S.names[1])} · ${new Date(g.id).toLocaleDateString('ar-SA-u-ca-gregory')} <button data-a="load" data-i="${g.id}">أكمل</button><button data-a="del" data-i="${g.id}">احذف</button></div>`).join('')||'<p>ما فيه ألعاب محفوظة</p>'}</div>`;
@@ -880,8 +881,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const btn=(a,t,c='',x='')=>`<button class="${c}" data-a="${a}" ${x}>${t}</button>`;
 const ask=()=>S.q?'كم تقدر تقول: '+esc(S.q[1])+'؟':'';
-const teams=()=>`<div class="r">${[0,1].map(t=>`<div class="t">${esc(S.names[t])}<br>${S.score[t]}</div>`).join('')}</div>`;
-let S,peer,conns=[null,null],net='';
+const teams=()=>`<div class="r">${[0,1].map(t=>`<div class="t">${esc(S.names[t])}<br>${S.score[t]}<br><small>${esc((S.pl||[])[t]||'')}</small></div>`).join('')}</div>`;
+let S,peer,conns=[null,null],net='',showQR=false;
 const fresh=()=>({code:String(10000+Math.random()*90000|0),id:Date.now(),ph:'setup',mode:2,goal:5,time:60,names:['الصقور','الذيابة'],score:[0,0],round:0,q:null,bid:0,own:0,n:0,end:0,win:0});
 if(join)player();else host();
 function host(){
@@ -894,8 +895,8 @@ function host(){
  const on=t=>conns[t]&&conns[t].open;
  function send(){[0,1].forEach(t=>{if(!on(t))return;const see=['bid','go','run','res'].includes(S.ph);conns[t].send({t:'s',team:t,S:{...S,q:see?S.q:null,left:left()}})})}
  function open(){if(peer)peer.destroy();conns=[null,null];const me=peer=new Peer('ammar-mazad-'+S.code);net='';
-  me.on('connection',c=>{c.on('data',m=>{
-    if(m.t=='join'){const t=m.team?1:0;if(on(t)&&conns[t].pid!=m.pid){c.send({t:'full'});return}c.pid=m.pid;conns[t]=c;draw()}
+  me.on('connection',c=>{c.on('open',()=>c.send({t:'hello',names:S.names,taken:[on(0),on(1)]}));c.on('data',m=>{
+    if(m.t=='join'){const t=m.team?1:0;if(on(t)&&conns[t].pid!=m.pid){c.send({t:'full'});return}c.pid=m.pid;conns[t]=c;S.pl=S.pl||['',''];S.pl[t]=String(m.name||'').slice(0,20);draw()}
     else{const t=conns.indexOf(c);if(S.ph=='run'&&t==1-S.own){if(m.t=='plus')count(1);if(m.t=='minus')count(-1)}}});
    c.on('close',()=>{const t=conns.indexOf(c);if(t>-1){conns[t]=null;draw()}})});
   me.on('error',e=>{if(me!==peer)return;net='مشكلة في الاتصال، نحاول مرة ثانية…';draw();if(e.type=='unavailable-id'||e.type=='network'||e.type=='server-error')setTimeout(()=>{if(me===peer)open()},3000)});
@@ -904,12 +905,13 @@ function host(){
  function finish(){S.win=S.n>=S.bid?S.own:1-S.own;S.score[S.win]++;S.ph='res'}
  function count(d){S.n=Math.max(0,S.n+d);if(S.n>=S.bid)finish();draw()}
  function draw(){save();send();let h='<h1>المزاد</h1>';const P=S.ph;
-  if(P=='setup')h+=`<div class="r">${btn('mode:1','1 ضد 1',S.mode==1?'y':'')}${btn('mode:2','2 ضد 2',S.mode==2?'y':'')}</div>${[0,1].map(t=>`<input id="n${t}" maxlength="20" value="${esc(S.names[t])}">`).join('')}<small>الفوز لين</small><div class="r">${[3,5,7].map(n=>btn('goal:'+n,n,S.goal==n?'y':'')).join('')}</div><small>وقت الإجابة</small><div class="r">${btn('time:30','30 ثانية',S.time==30?'y':'')}${btn('time:60','دقيقة',S.time==60?'y':'')}</div>${btn('lobby','التالي','y')}${btn('log','📒 سجل الألعاب')}<a class="b" href="?">🏠 كل الألعاب</a>`;
+  if(P=='setup')h+=`<div class="r">${btn('mode:1','1 ضد 1',S.mode==1?'y':'')}${btn('mode:2','2 ضد 2',S.mode==2?'y':'')}</div>${[0,1].map(t=>`<input id="n${t}" maxlength="20" value="${esc(S.names[t])}">`).join('')}<small>الفوز لين</small><div class="r">${[3,5,7].map(n=>btn('goal:'+n,n,S.goal==n?'y':'')).join('')}</div><small>وقت الإجابة</small><div class="r">${btn('time:30','30 ثانية',S.time==30?'y':'')}${btn('time:60','دقيقة',S.time==60?'y':'')}</div>${btn('lobby','التالي','y')}${btn('log','📒 سجل الألعاب')}<a class="b" href="?">↩ تراجع</a>`;
   else if(P=='log')h+=`<h2>سجل المزاد</h2>${log().map(g=>`<div class="q">${esc(g.S.names[0])} ${g.S.score[0]} - ${g.S.score[1]} ${esc(g.S.names[1])}</div><div class="r">${btn('load:'+g.id,'أكمل','y',g.S.ph=='win'?'disabled':'')}${btn('del:'+g.id,'احذف')}</div>`).join('')||'<p>ما فيه ألعاب محفوظة</p>'}${btn('new','↩ تراجع')}`;
   else{
    h+=teams();if(net)h+=`<small>${net}</small>`;
    const need=P!='res'&&P!='win'&&!(on(0)&&on(1));
-   if(P=='lobby'||need)h+=`<h2>${S.mode==2?'المزايدين يصورون':'اللاعبين يصورون'}</h2><div id="qr"></div><small>رقم اللعبة: ${S.code}</small><div class="r">${[0,1].map(t=>`<div class="t">${esc(S.names[t])} ${on(t)?'✅':'⏳'}</div>`).join('')}</div>`;
+   if(need&&P!='lobby')h+=`<small>فيه جوال مو متصل</small>${btn('qr',showQR?'اخف الباركود':'📱 اعرض الباركود')}`;
+   if(P=='lobby'||(need&&showQR))h+=`<h2>${S.mode==2?'المزايدين يصورون':'اللاعبين يصورون'}</h2><div id="qr"></div><small>رقم اللعبة: ${S.code}</small><div class="r">${[0,1].map(t=>`<div class="t">${esc(S.names[t])}<br><small>${on(t)?esc((S.pl||[])[t]||'')+' ✅':'⏳'}</small></div>`).join('')}</div>`;
    if(P=='lobby')h+=btn('go','يلا نبدأ','y',on(0)&&on(1)?'':'disabled');
    if(P=='ready')h+=`<h2>السؤال ${S.round}</h2><p>يبدأ المزايدة: ${esc(S.names[(S.round-1)%2])}</p>${btn('show','اعرض السؤال للمزايدين','y',need?'disabled':'')}`;
    if(P=='bid')h+=`<h2>المزايدة شغالة</h2><small>السؤال في جوالات المزايدين · ${esc(S.q[0])}</small><div class="big">${S.bid}</div><div class="r">${btn('up:1','+1','y')}${btn('up:5','+5','y')}</div><small>صاحب آخر رقم</small><div class="r">${[0,1].map(t=>btn('own:'+t,esc(S.names[t]),S.own==t?'y':'')).join('')}</div>${btn('proof','ورّنا!','y',S.bid?'':'disabled')}${S.bid?'':btn('skip','بدّل السؤال')}`;
@@ -918,13 +920,14 @@ function host(){
    if(P=='run')h+=`<h2>جاب ${S.n} من ${S.bid}</h2><small>${esc(S.names[1-S.own])} يعدّ من جواله</small><div class="r">${btn('n:1','+1 صح','y')}${btn('n:-1','تراجع واحد')}</div>${btn('stop','خلاص، ما يقدر')}`;
    if(P=='res')h+=`<h2>جاب ${S.n} من ${S.bid}</h2><div class="q">النقطة لـ ${esc(S.names[S.win])}</div>${btn('next',S.score[S.win]>=S.goal?'النتيجة النهائية':'السؤال التالي','y')}${btn('flip','غلطنا بالعد، حوّل النقطة')}${S.mode==2?'<small>الجولة الجاية: المجاوب يصير المزايد</small>':''}`;
    if(P=='win')h+=`<div class="big">🏆</div><h2>فاز ${esc(S.names[S.score[0]>S.score[1]?0:1])}</h2>${btn('again','لعبة جديدة','y')}`;
-   h+=btn('new','الإعدادات / السجل')+'<a class="b" href="?">🏠 كل الألعاب</a>'}
+   h+=btn('new','↩ تراجع')+'<a class="b" href="?">🏠 كل الألعاب</a>'}
   app.innerHTML=h;const q=document.getElementById('qr');if(q&&window.QRCode)new QRCode(q,{text:location.href.split(/[?#]/)[0]+'?p=mazad&m='+S.code,width:190,height:190})}
  app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,v]=b.dataset.a.split(':');
   if(S.ph=='setup')S.names=[0,1].map(t=>document.getElementById('n'+t).value.trim()||S.names[t]);
   if(a=='mode'||a=='goal'||a=='time')S[a]=+v;
   else if(a=='lobby'){S.ph='lobby';open()}
   else if(a=='log')S.ph='log';
+  else if(a=='qr')showQR=!showQR;
   else if(a=='new'){if(!['setup','log','lobby','win'].includes(S.ph)&&!confirm('اللعبة محفوظة في السجل، تطلع منها؟'))return;if(peer)peer.destroy();peer=null;const o=S;S=fresh();S.names=o.names}
   else if(a=='go'||a=='next'){if(a=='next'&&S.score[S.win]>=S.goal)S.ph='win';else{S.round++;pick();S.ph='ready'}}
   else if(a=='show'){S.ph='bid';S.bid=0;S.n=0;S.own=(S.round-1)%2}
@@ -936,7 +939,7 @@ function host(){
   else if(a=='n')return count(+v);
   else if(a=='stop')finish();
   else if(a=='flip'){S.score[S.win]--;S.win=1-S.win;S.score[S.win]++}
-  else if(a=='again'){const o=S;S={...fresh(),code:o.code,names:o.names,mode:o.mode,goal:o.goal,time:o.time,ph:'lobby'}}
+  else if(a=='again'){const o=S;S={...fresh(),pl:o.pl,code:o.code,names:o.names,mode:o.mode,goal:o.goal,time:o.time,ph:'lobby'}}
   else if(a=='load'){const g=log().find(x=>x.id==v);if(!g)return;S=g.S;if(S.ph=='run'){S.ph='go';S.n=0}open()}
   else if(a=='del'){if(!confirm('تحذف اللعبة؟ أسئلتها ترجع تطلع لك'))return;put('mazad_log',log().filter(x=>x.id!=v))}
   draw()};
@@ -944,10 +947,10 @@ function host(){
  if(!['setup','log'].includes(S.ph))open();draw()}
 function player(){
  const pid=localStorage.mzpid||(localStorage.mzpid=Math.random().toString(36).slice(2)),key='mzteam'+join;
- let team=localStorage[key],c,me,last='';
+ let team=localStorage[key],nm=localStorage.mzname||'',info=null,c,me,last='';
  function draw(){let h='<h1>المزاد</h1>';const P=S&&S.ph;
-  if(team===undefined)h+=`<h2>أنت من أي فريق؟</h2>${btn('t:0','الفريق الأول','y')}${btn('t:1','الفريق الثاني','y')}`;
-  else if(!S)h+=`<p>${net||'نتصل باللعبة…'}</p>${btn('change','غيّر الفريق')}`;
+  if(team===undefined)h+=info?`<h2>اكتب اسمك واختر فريقك</h2><input id="pn" maxlength="20" placeholder="اسمك" value="${esc(nm)}">${[0,1].map(t=>btn('t:'+t,esc(info.names[t])+(info.taken[t]?' (محجوز)':''),'y',info.taken[t]?'disabled':'')).join('')}`:`<p>${net||'نتصل باللعبة…'}</p>`;
+  else if(!S)h+=`<p>${net||'نتصل باللعبة…'}</p>`;
   else{h+=teams()+(net?`<small>${net}</small>`:'');const T=+team;
    if(P=='lobby'||P=='ready')h+='<p>استنى السؤال… لا توري أحد شاشتك</p>';
    if(P=='bid')h+=`<small>${S.mode==2?'لا توري خويك':'سؤال المزاد'}</small><div class="q">${ask()}</div><h2>${S.mode==2?'كم يقدر خويك يجيب؟':'كم تقدر تجيب؟'}</h2><p>زايدوا بالكلام، وما فيه تراجع</p>`;
@@ -955,15 +958,16 @@ function player(){
     h+=T==S.own?`<h2>المطلوب منكم ${S.bid}</h2><p>جاب ${S.n}</p>`:`<h2>عدّ لهم</h2><div class="big">${S.n}</div><small>من ${S.bid}</small>${btn('plus','+1 صح','y',P=='run'?'style="padding:40px;font-size:32px"':'disabled')}${btn('minus','تراجع واحد','',P=='run'?'':'disabled')}`;
     h+=`<h2>⏱ ${S.left}</h2>`}
    if(P=='res'||P=='win')h+=`<h2>${P=='win'?'🏆 انتهت اللعبة':'النقطة لـ '+esc(S.names[S.win])}</h2>`}
+  h+=team===undefined?'<a class="b" href="?">↩ تراجع</a>':btn('change','↩ تراجع');
   if(h!=last)app.innerHTML=last=h}
  function connect(){if(me)me.destroy();const mine=me=new Peer();
   const retry=()=>{if(me!==mine)return;net='انقطع الاتصال، نعيد المحاولة…';draw();clearTimeout(connect.t);connect.t=setTimeout(connect,2500)};
-  mine.on('open',()=>{c=mine.connect('ammar-mazad-'+join);c.on('open',()=>{net='';c.send({t:'join',team:+team,pid});draw()});
-   c.on('data',m=>{if(m.t=='full'){me=null;mine.destroy();delete localStorage[key];team=undefined;S=null;draw();alert('هذا الفريق محجوز، اختر الثاني')}else{S=m.S;draw()}});c.on('close',retry)});
+  mine.on('open',()=>{c=mine.connect('ammar-mazad-'+join);c.on('open',()=>{net='';if(team!==undefined)c.send({t:'join',team:+team,pid,name:nm});draw()});
+   c.on('data',m=>{if(m.t=='hello'){info=m;draw()}else if(m.t=='full'){me=null;mine.destroy();delete localStorage[key];team=undefined;S=null;info=null;draw();alert('هذا الفريق محجوز، اختر الثاني');connect()}else{S=m.S;draw()}});c.on('close',retry)});
   mine.on('error',retry)}
  app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,v]=b.dataset.a.split(':');
-  if(a=='t'){team=localStorage[key]=v;connect();draw()}else if(a=='change'){me&&me.destroy();me=null;delete localStorage[key];team=undefined;draw()}else if(c&&c.open)c.send({t:a})};
- S=null;if(team!==undefined)connect();draw()}
+  if(a=='t'){const n=document.getElementById('pn').value.trim();if(!n){alert('اكتب اسمك أول');return}nm=localStorage.mzname=n;team=localStorage[key]=v;if(c&&c.open){c.send({t:'join',team:+team,pid,name:nm});draw()}else connect()}else if(a=='change'){if(S&&!confirm('تطلع من الفريق؟'))return;S=null;me&&me.destroy();me=null;delete localStorage[key];team=undefined;info=null;draw();connect()}else if(c&&c.open)c.send({t:a})};
+ S=null;connect();draw()}
 </scr~ipt></body></html>
 </script>
 <script>
